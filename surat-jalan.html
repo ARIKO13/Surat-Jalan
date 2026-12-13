@@ -65,7 +65,8 @@
     }
 
     /* Tabel Surat Jalan: Menggunakan border-collapse: separate + border-spacing: 0
-       serta table-layout: auto agar seluruh isi kolom (termasuk Item Code) muat 1 baris tanpa patah */
+       dengan ketebalan bulat 1px solid #000000 agar tidak terjadi pembulatan sub-pixel
+       dan seluruh garis luar maupun dalam memiliki ketebalan yang 100% seragam */
     .sj-table {
       width: 100%;
       border-collapse: separate;
@@ -76,17 +77,18 @@
     }
     .sj-table th,
     .sj-table td {
-      border-right: 1pt solid #000000;
-      border-bottom: 1pt solid #000000;
+      border-right: 1px solid #000000;
+      border-bottom: 1px solid #000000;
       padding: 4px 7px;
       vertical-align: middle;
+      box-sizing: border-box;
     }
     .sj-table .col-nowrap {
       white-space: nowrap;
     }
     .sj-table tr th:first-child,
     .sj-table tr td:first-child {
-      border-left: 1pt solid #000000;
+      border-left: 1px solid #000000;
     }
     /* Baris Grup QUANTITY di atas kolom PO & KIRIM */
     .sj-table tr.group-header-row th.empty-top-cell {
@@ -96,9 +98,9 @@
       height: 24px;
     }
     .sj-table tr.group-header-row th.qty-group-cell {
-      border-top: 1pt solid #000000;
-      border-left: 1pt solid #000000;
-      border-right: 1pt solid #000000;
+      border-top: 1px solid #000000;
+      border-left: 1px solid #000000;
+      border-right: 1px solid #000000;
       border-bottom: none !important;
       font-weight: 700;
       text-align: center;
@@ -107,7 +109,7 @@
     }
     /* Baris Header Utama Kolom (No. s/d Remarks) */
     .sj-table tr.main-header-row th {
-      border-top: 1pt solid #000000;
+      border-top: 1px solid #000000;
       font-weight: 700;
       text-align: center;
       background-color: #ffffff;
@@ -511,8 +513,19 @@
               <input type="text" data-field="supplierName" onkeydown="handleCommitKeydown(event, this)" onblur="commitFieldInput(this)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Kepada (Penerima)</label>
-              <input type="text" data-field="recipientName" onkeydown="handleCommitKeydown(event, this)" onblur="commitFieldInput(this)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Tanggal</label>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 cursor-pointer select-none" title="Otomatis mengisi tanggal hari ini saat template dibuka">
+                    <input type="checkbox" id="auto-date-toggle" onchange="toggleAutoDate(this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                    <span>Auto Hari Ini</span>
+                  </label>
+                  <button type="button" onclick="setTodayDateNow()" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 underline">
+                    Isi Sekarang
+                  </button>
+                </div>
+              </div>
+              <input type="text" data-field="date" onkeydown="handleCommitKeydown(event, this)" onblur="commitFieldInput(this)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             </div>
           </div>
 
@@ -521,14 +534,33 @@
             <textarea rows="2" data-field="supplierAddress" onkeydown="handleCommitKeydown(event, this)" onblur="commitFieldInput(this)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
-              <input type="text" data-field="date" onkeydown="handleCommitKeydown(event, this)" onblur="commitFieldInput(this)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <!-- Pilihan Radio Button + Add/Edit/Delete untuk Kepada (Penerima) -->
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-regular fa-circle-dot text-indigo-600"></i> Kepada (Penerima)
+              </label>
+              <button type="button" onclick="promptAddPreset('recipients')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">
+                <i class="fa-solid fa-plus"></i> Tambah
+              </button>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Brand</label>
-              <input type="text" data-field="brand" onkeydown="handleCommitKeydown(event, this)" onblur="commitFieldInput(this)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <div id="recipient-radio-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+              <!-- Dirender oleh JS -->
+            </div>
+          </div>
+
+          <!-- Pilihan Radio Button + Add/Edit/Delete untuk Brand -->
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-regular fa-circle-dot text-indigo-600"></i> Brand
+              </label>
+              <button type="button" onclick="promptAddPreset('brands')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">
+                <i class="fa-solid fa-plus"></i> Tambah
+              </button>
+            </div>
+            <div id="brand-radio-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+              <!-- Dirender oleh JS -->
             </div>
           </div>
         </div>
@@ -627,11 +659,28 @@
   <script>
     const STORAGE_KEY = 'surat_jalan_templates_v3';
     const COMMIT_KEY_STORAGE = 'surat_jalan_commit_key_v1';
+    const PRESETS_STORAGE_KEY = 'surat_jalan_presets_v1';
     let currentZoom = 0.72;
     let isAutoFitMode = true;
     let commitShortcutKey = 'Enter'; // Pilihan: 'Enter' | 'Ctrl+Enter' | 'Shift+Enter'
+    let optionPresets = {
+      recipients: ['PT. Planet Selancar Mandiri'],
+      brands: ['LOOSE LADIES PANTS'],
+    };
 
-    // Data Bawaan Template 1 (Sesuai Dokumen Word & Screenshot Referensi)
+    // Format Tanggal Otomatis Hari Ini sesuai gaya dokumen: contoh "13-Desember-26"
+    function formatTodayIndoShort(dateObj = new Date()) {
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = months[dateObj.getMonth()];
+      const yy = String(dateObj.getFullYear()).slice(-2);
+      return `${dd}-${mm}-${yy}`;
+    }
+
+    // Data Bawaan Template 1 (Struktur Sesuai Dokumen Word, Isi Tabel Kosong Siap Isi)
     function getDefaultTemplate1() {
       return {
         id: 'tpl-default-1',
@@ -643,16 +692,17 @@
           supplierName: 'CMT MATCHING BUSANA YOYO',
           supplierAddress: 'Jl. H. Bona No.1 No. 145, RT.3/RW.8,\nLimo, Kec. Limo, Kota Depok, Jawa Barat 16531',
           recipientName: 'PT. Planet Selancar Mandiri',
-          date: '12-Desember-26',
+          autoDate: true,
+          date: formatTodayIndoShort(),
           brand: 'LOOSE LADIES PANTS',
           autoPercent: false,
           customTotalPercent: '',
           items: [
-            { itemCode: 'SPLPNT2602-NVY-26', itemName: 'LOOSE LADIES PANTS FABRIC N', size: '6 (26)', po: '200', kirim: '41', percent: '80%', remarks: 'BARANG BARU' },
-            { itemCode: 'SPLPNT2602-NVY-27', itemName: 'LOOSE LADIES PANTS FABRIC N', size: '8 (27)', po: '240', kirim: '111', percent: '50%', remarks: 'BARANG BARU' },
-            { itemCode: 'SPLPNT2602-NVY-28', itemName: 'LOOSE LADIES PANTS FABRIC N', size: '10 (28)', po: '170', kirim: '80', percent: '52%', remarks: 'BARANG BARU' },
-            { itemCode: 'SPLPNT2602-NVY-29', itemName: 'LOOSE LADIES PANTS FABRIC N', size: '12 (29)', po: '120', kirim: '40', percent: '66%', remarks: 'BARANG BARU' },
-            { itemCode: 'SPLPNT2602-NVY-30', itemName: 'LOOSE LADIES PANTS FABRIC N', size: '14 (30)', po: '70', kirim: '-', percent: '', remarks: '' },
+            { itemCode: '', itemName: '', size: '', po: '', kirim: '', percent: '', remarks: '' },
+            { itemCode: '', itemName: '', size: '', po: '', kirim: '', percent: '', remarks: '' },
+            { itemCode: '', itemName: '', size: '', po: '', kirim: '', percent: '', remarks: '' },
+            { itemCode: '', itemName: '', size: '', po: '', kirim: '', percent: '', remarks: '' },
+            { itemCode: '', itemName: '', size: '', po: '', kirim: '', percent: '', remarks: '' },
           ],
           notes: [
             'Shipment sample sudah dikirimkan',
@@ -699,6 +749,7 @@
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadCommitKeySetting();
+      loadPresetsFromStorage();
       loadTemplatesFromStorage();
       renderHomeTemplates();
       window.addEventListener('resize', () => {
@@ -707,6 +758,172 @@
         }
       });
     });
+
+    function loadPresetsFromStorage() {
+      try {
+        const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.recipients) && parsed.recipients.length > 0) {
+            optionPresets.recipients = parsed.recipients;
+          }
+          if (Array.isArray(parsed.brands) && parsed.brands.length > 0) {
+            optionPresets.brands = parsed.brands;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function savePresetsToStorage() {
+      try {
+        localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(optionPresets));
+      } catch (e) {}
+    }
+
+    function renderRadioPresets(type) {
+      const isRecipient = type === 'recipients';
+      const container = document.getElementById(isRecipient ? 'recipient-radio-list' : 'brand-radio-list');
+      if (!container) return;
+
+      const fieldKey = isRecipient ? 'recipientName' : 'brand';
+      const currentVal = (workingData?.[fieldKey] || '').trim();
+      const list = optionPresets[type] || [];
+
+      // Pastikan nilai yang sedang aktif di template selalu ada dalam daftar pilihan
+      if (currentVal && !list.includes(currentVal)) {
+        list.unshift(currentVal);
+        savePresetsToStorage();
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 italic py-1">Belum ada pilihan. Klik "+ Tambah" di atas.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((opt, idx) => {
+          const checked = opt === currentVal;
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border transition ${
+              checked
+                ? 'bg-indigo-50/80 border-indigo-300 text-indigo-950'
+                : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/70 text-slate-700'
+            }">
+              <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer select-none">
+                <input
+                  type="radio"
+                  name="radio-${type}"
+                  ${checked ? 'checked' : ''}
+                  onchange="selectRadioPreset('${type}', ${idx})"
+                  class="text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+                />
+                <span class="text-xs font-medium truncate" title="${escapeHtml(opt)}">${escapeHtml(opt)}</span>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="promptEditPreset('${type}', ${idx})" title="Edit Pilihan" class="p-1 text-slate-400 hover:text-indigo-600 rounded transition">
+                  <i class="fa-solid fa-pen text-[11px]"></i>
+                </button>
+                <button type="button" onclick="deletePreset('${type}', ${idx})" title="Hapus Pilihan" class="p-1 text-slate-400 hover:text-rose-600 rounded transition">
+                  <i class="fa-solid fa-trash-can text-[11px]"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectRadioPreset(type, idx) {
+      const val = optionPresets[type]?.[idx];
+      if (val === undefined) return;
+      const fieldKey = type === 'recipients' ? 'recipientName' : 'brand';
+      workingData[fieldKey] = val;
+      renderRadioPresets(type);
+      renderPreviewPaper();
+    }
+
+    function promptAddPreset(type) {
+      const label = type === 'recipients' ? 'Kepada (Penerima)' : 'Brand';
+      openCustomModal({
+        title: `Tambah Pilihan ${label}`,
+        message: `Masukkan nama ${label} baru untuk ditambahkan ke daftar pilihan:`,
+        icon: 'fa-plus',
+        confirmText: 'Tambah & Pilih',
+        showInput: true,
+        defaultValue: '',
+        onConfirm: (newVal) => {
+          const trimmed = (newVal || '').trim();
+          if (!trimmed) {
+            showToast('Teks tidak boleh kosong.', 'error');
+            return;
+          }
+          if (!optionPresets[type].includes(trimmed)) {
+            optionPresets[type].push(trimmed);
+            savePresetsToStorage();
+          }
+          const fieldKey = type === 'recipients' ? 'recipientName' : 'brand';
+          workingData[fieldKey] = trimmed;
+          renderRadioPresets(type);
+          renderPreviewPaper();
+          showToast(`"${trimmed}" ditambahkan ke daftar ${label}.`);
+        },
+      });
+    }
+
+    function promptEditPreset(type, idx) {
+      const oldVal = optionPresets[type]?.[idx];
+      if (oldVal === undefined) return;
+      const label = type === 'recipients' ? 'Kepada (Penerima)' : 'Brand';
+      openCustomModal({
+        title: `Edit Pilihan ${label}`,
+        message: `Ubah teks pilihan ${label} ini:`,
+        icon: 'fa-pen-to-square',
+        confirmText: 'Simpan Perubahan',
+        showInput: true,
+        defaultValue: oldVal,
+        onConfirm: (newVal) => {
+          const trimmed = (newVal || '').trim();
+          if (!trimmed) {
+            showToast('Teks tidak boleh kosong.', 'error');
+            return;
+          }
+          optionPresets[type][idx] = trimmed;
+          savePresetsToStorage();
+          const fieldKey = type === 'recipients' ? 'recipientName' : 'brand';
+          if (workingData[fieldKey] === oldVal) {
+            workingData[fieldKey] = trimmed;
+          }
+          renderRadioPresets(type);
+          renderPreviewPaper();
+          showToast(`Pilihan ${label} berhasil diperbarui.`);
+        },
+      });
+    }
+
+    function deletePreset(type, idx) {
+      const targetVal = optionPresets[type]?.[idx];
+      if (targetVal === undefined) return;
+      optionPresets[type].splice(idx, 1);
+      savePresetsToStorage();
+      renderRadioPresets(type);
+      showToast(`"${targetVal}" dihapus dari daftar pilihan.`, 'info');
+    }
+
+    function toggleAutoDate(checked) {
+      workingData.autoDate = checked;
+      if (checked) {
+        setTodayDateNow();
+      }
+    }
+
+    function setTodayDateNow() {
+      const todayStr = formatTodayIndoShort();
+      workingData.date = todayStr;
+      const dateInput = document.querySelector('[data-field="date"]');
+      if (dateInput) dateInput.value = todayStr;
+      renderPreviewPaper();
+      showToast(`Tanggal diperbarui ke hari ini (${todayStr}).`, 'info');
+    }
 
     // Cetak bersih tanpa judul tab / watermark browser di pinggir halaman
     function printCleanDocument() {
@@ -931,7 +1148,7 @@
                 table-layout: auto;
               }
               .sj-table th, .sj-table td {
-                border: 1pt solid #000000;
+                border: 1px solid #000000;
                 padding: 4px 7px;
                 vertical-align: middle;
               }
@@ -945,17 +1162,17 @@
                 height: 22px;
               }
               .sj-table tr.group-header-row th.qty-group-cell {
-                border: 1pt solid #000000;
+                border: 1px solid #000000;
                 font-weight: bold;
                 text-align: center;
               }
               .sj-table tr.main-header-row th {
-                border: 1pt solid #000000;
+                border: 1px solid #000000;
                 font-weight: bold;
                 text-align: center;
               }
               .sj-table tr.total-row td {
-                border: 1pt solid #000000;
+                border: 1px solid #000000;
                 font-weight: bold;
               }
               .sj-table tr.total-row td.no-border-cell {
@@ -1406,6 +1623,12 @@
       workingData = JSON.parse(JSON.stringify(tpl.data));
       ensureBarcodeConfig(workingData);
 
+      // Jika autoDate aktif (default true), otomatis isi tanggal hari ini saat template dibuka
+      if (workingData.autoDate !== false) {
+        workingData.autoDate = true;
+        workingData.date = formatTodayIndoShort();
+      }
+
       document.getElementById('editor-template-name').value = tpl.name;
       populateFormFromWorkingData();
       renderPreviewPaper();
@@ -1547,9 +1770,14 @@
         const key = el.getAttribute('data-field');
         el.value = workingData[key] ?? '';
       });
+      const autoDateEl = document.getElementById('auto-date-toggle');
+      if (autoDateEl) autoDateEl.checked = workingData.autoDate !== false;
+
       document.getElementById('auto-percent-toggle').checked = !!workingData.autoPercent;
       document.getElementById('custom-total-percent').value = workingData.customTotalPercent ?? '';
 
+      renderRadioPresets('recipients');
+      renderRadioPresets('brands');
       syncBarcodeFormUI();
       renderItemsEditor();
       renderNotesEditor();
@@ -1739,15 +1967,14 @@
     }
 
     function addItemRow() {
-      const lastItem = workingData.items[workingData.items.length - 1];
       workingData.items.push({
-        itemCode: lastItem ? lastItem.itemCode : '',
-        itemName: lastItem ? lastItem.itemName : '',
+        itemCode: '',
+        itemName: '',
         size: '',
         po: '',
-        kirim: '-',
+        kirim: '',
         percent: '',
-        remarks: lastItem ? lastItem.remarks : '',
+        remarks: '',
       });
       renderItemsEditor();
       renderPreviewPaper();
@@ -2007,8 +2234,8 @@
             <!-- Baris TOTAL (Kotak hanya sampai kolom %, kolom Remarks terbuka tanpa garis) -->
             <tr class="total-row">
               <td colspan="4" style="text-align: center;">TOTAL</td>
-              <td class="col-nowrap" style="text-align: center;">${totalPO || '0'}</td>
-              <td class="col-nowrap" style="text-align: center;">${totalKirim || '0'}</td>
+              <td class="col-nowrap" style="text-align: center;">${totalPO > 0 ? totalPO : ''}</td>
+              <td class="col-nowrap" style="text-align: center;">${totalKirim > 0 ? totalKirim : ''}</td>
               <td class="col-nowrap" style="text-align: center;">${escapeHtml(displayTotalPercent)}</td>
               <td class="no-border-cell"></td>
             </tr>
