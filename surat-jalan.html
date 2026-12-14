@@ -22,37 +22,46 @@
       font-family: 'Inter', sans-serif;
     }
 
-    /* Ukuran Kertas A4 Landscape (297mm x 210mm) sesuai layout dokumen referensi */
+    /* Styling Kertas Dokumen A4 Landscape (297mm x 210mm) */
     .paper-a4 {
       width: 297mm;
       min-height: 210mm;
       background: #ffffff;
       color: #000000;
-      font-family: 'Calibri', 'Arial', 'Segoe UI', sans-serif;
+      font-family: 'Calibri', 'Arial', sans-serif;
       font-size: 11pt;
-      line-height: 1.32;
+      line-height: 1.3;
       padding: 15mm 18mm 14mm 18mm;
+      box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      border: 1px solid #cbd5e1;
       box-sizing: border-box;
       position: relative;
-      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
-      border: 1px solid #cbd5e1;
-      transition: transform 0.15s ease-out;
+      transform-origin: top center;
     }
 
-    /* Garis pembatas pada pratinjau dokumen Surat Jalan — seragam 1px solid #000000 & simetris 0px */
+    /* Garis pembatas pada pratinjau dokumen Surat Jalan — seragam 1px solid #000000 tanpa tumpang tindih */
     .sj-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       table-layout: auto;
       font-size: 10.5pt;
+      margin-bottom: 0;
     }
     .sj-table th,
     .sj-table td {
-      border: 1px solid #000000;
+      border-top: 1px solid #000000;
+      border-left: 1px solid #000000;
+      border-right: none;
+      border-bottom: none;
       padding: 4px 7px;
       color: #000000;
       vertical-align: middle;
       white-space: nowrap;
+      box-sizing: border-box;
+    }
+    .sj-table tr > *:last-child {
+      border-right: 1px solid #000000;
     }
     .sj-table td.col-item-name {
       white-space: normal;
@@ -64,7 +73,10 @@
       padding: 0 !important;
     }
     .sj-table tr.row-qty-group td.qty-box {
-      border: 1px solid #000000 !important;
+      border-top: 1px solid #000000 !important;
+      border-left: 1px solid #000000 !important;
+      border-right: 1px solid #000000 !important;
+      border-bottom: none !important;
       font-weight: 700;
       text-align: center;
       padding: 3px 6px;
@@ -81,9 +93,19 @@
     .sj-table tr.row-total td.total-cell {
       font-weight: 700;
       padding: 4px 7px;
+      border-top: 1px solid #000000;
+      border-left: 1px solid #000000;
+      border-bottom: 1px solid #000000;
+      border-right: none;
+    }
+    .sj-table tr.row-total td.last-total-cell {
+      border-right: 1px solid #000000 !important;
     }
     .sj-table tr.row-total td.no-border {
-      border: none !important;
+      border-top: 1px solid #000000 !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
       background: transparent !important;
     }
 
@@ -315,7 +337,7 @@
             <span class="hidden 2xl:inline">Duplikat</span>
           </button>
 
-          <button id="btn-download-word" onclick="downloadWordDocument(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-xs transition" title="Pilih folder lalu unduh dokumen Microsoft Word (.doc)">
+          <button id="btn-download-word" onclick="downloadWordDocument(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-xs transition" title="Pilih folder lalu unduh dokumen Microsoft Word (.docx)">
             <i class="fa-solid fa-file-word"></i>
             <span>Unduh Word</span>
           </button>
@@ -2142,8 +2164,8 @@
           </tbody>
         </table>
 
-        <!-- Bagian Bawah: Keterangan (Kiri, lurus 11mm) + Kotak Barcode (Kanan, sejajar batas kanan tabel) -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:6mm; margin-left:11mm; font-size:10.5pt;">
+        <!-- Bagian Bawah: Keterangan (Kiri, lurus 11mm) + Kotak Barcode (Kanan, berjarak rapi di bawah tabel) -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:7.5mm; margin-left:11mm; font-size:10.5pt;">
           <div style="flex:1; padding-right:8mm;">
             <div style="margin-bottom:0.8mm;">${escapeHtml(d.notesTitle || 'Keterangan:')}</div>
             ${notesListHtml}
@@ -2152,7 +2174,7 @@
         </div>
 
         <!-- Bagian Tanda Tangan: Dibuat Oleh (sejajar Keterangan 11mm) & Penerima (sejajar Kepada/kolom PO 57%) -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:4.5mm; margin-left:11mm; font-size:10.5pt;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:5mm; margin-left:11mm; font-size:10.5pt;">
           <div style="width:55.5%;">
             ${escapeHtml(d.signLeft || 'Dibuat Oleh')}
           </div>
@@ -2237,9 +2259,9 @@
         const opt = {
           margin: 0,
           filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
+          image: { type: 'png', quality: 1.0 },
           html2canvas: {
-            scale: 2,
+            scale: 3,
             useCORS: true,
             letterRendering: true,
             backgroundColor: '#ffffff',
@@ -2276,7 +2298,12 @@
       }
     }
 
-    // Unduh Versi Microsoft Word (.doc) A4 Landscape (Default buka dialog Save As pilih folder)
+    // Unduh Versi Microsoft Word (.docx OOXML ASLI — bukan HTML yang disamarkan .doc)
+    // Ukuran halaman landscape, lebar kolom, dan tinggi kotak barcode adalah properti NATIVE
+    // dokumen, sehingga terkunci di Microsoft Word, LibreOffice, WPS, dan Google Docs.
+    // SEMUA nilai visual (margin, indent, ukuran font, padding, jarak, lebar kolom) diturunkan
+    // LANGSUNG dari pratinjau: lebar kolom diukur live dari DOM pratinjau saat ekspor, sisanya
+    // dari CSS .paper-a4/.sj-table yang sama persis — pratinjau = patokan tunggal.
     async function downloadWordDocument(askFolder = true) {
       const tpl = getCurrentTemplate();
       if (!tpl) return;
@@ -2286,207 +2313,374 @@
       const safeNo = (d.noSuratJalan || tpl.name || 'Dokumen')
         .replace(/[^a-zA-Z0-9_-]/g, '_')
         .replace(/_+/g, '_');
-      const filename = `SURAT_JALAN_${safeNo}.doc`;
+      const filename = `SURAT_JALAN_${safeNo}.docx`;
 
+      // ---- Hitung total PO & KIRIM ----
       let sumPo = 0;
       let hasPo = false;
       let sumKirim = 0;
       let hasKirim = false;
-
       d.items.forEach(item => {
         const poVal = parseNumeric(item.po);
         const kirimVal = parseNumeric(item.kirim);
         if (poVal !== null) { sumPo += poVal; hasPo = true; }
         if (kirimVal !== null) { sumKirim += kirimVal; hasKirim = true; }
       });
-
       const formattedTotalPo = hasPo ? sumPo.toLocaleString('id-ID') : '';
       const formattedTotalKirim = hasKirim ? sumKirim.toLocaleString('id-ID') : '';
 
       const addrLines = (d.supplierAddress || '').split('\n');
-      const addrLine1 = escapeHtml(addrLines[0] || '');
-      const addrLine2 = addrLines.slice(1).map(l => escapeHtml(l)).join('<br/>');
+      const addrLine1 = addrLines[0] || '';
+      const addrRest = addrLines.slice(1);
 
-      const itemRowsWord = d.items.map((item, idx) => `
-        <tr>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${idx + 1}.</td>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${escapeHtml(item.itemCode)}</td>
-          <td style="border:1px solid #000000; padding:3.5pt 6pt; text-align:left;">${escapeHtml(item.itemName)}</td>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${escapeHtml(item.size)}</td>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${escapeHtml(item.po)}</td>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${escapeHtml(item.kirim)}</td>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${escapeHtml(item.percent)}</td>
-          <td style="border:1px solid #000000; padding:3.5pt 5pt; text-align:center; white-space:nowrap;">${escapeHtml(item.remarks)}</td>
-        </tr>
-      `).join('');
+      // ---- Konstanta satuan & halaman: identik dengan CSS .paper-a4 (15/18/14/18 mm) ----
+      const TW = (mm) => Math.round(mm * 1440 / 25.4);   // mm -> twip
+      const EMU = (mm) => Math.round(mm * 36000);        // mm -> EMU
+      const PAGE_W = 16838, PAGE_H = 11906;              // A4 landscape 297 x 210 mm
+      const MARGIN = { top: 850, right: 1020, bottom: 794, left: 1020 }; // 15/18/14/18 mm — persis pratinjau
+      const CONTENT = PAGE_W - MARGIN.left - MARGIN.right;               // 14798 twip = 261mm
+      const INDENT = TW(11);                                             // blok header/keterangan/ttd: +11mm (total 29mm)
 
-      const notesWord = (d.notes || []).map((n, i) => `<div>${i + 1}. ${escapeHtml(n)}</div>`).join('');
-
-      // Konversi Barcode SVG / Image ke PNG DataURL agar tampil di Microsoft Word
-      let barcodeInnerWord = '&nbsp;';
+      // ---- Barcode: siapkan bytes gambar untuk disematkan ke dalam .docx ----
       const b = d.barcode;
-      if (b.enabled) {
-        if (b.mode === 'upload' && b.imageDataUrl) {
-          barcodeInnerWord = `<img src="${b.imageDataUrl}" style="max-height:${Math.max(16, (b.boxHeightMm || 34) - 4)}mm; max-width:${Math.max(30, (b.boxWidthMm || 74) - 6)}mm;" />`;
-        } else if (b.mode === 'auto') {
-          try {
-            const tempCanvas = document.createElement('canvas');
-            const rawCode = (b.syncWithNoSj ? d.noSuratJalan : b.value) || '0000';
-            JsBarcode(tempCanvas, rawCode, {
-              format: 'CODE128',
-              width: 1.8,
-              height: 44,
-              displayValue: b.showText !== false,
-              fontSize: 12,
-              margin: 2
-            });
-            const pngUrl = tempCanvas.toDataURL('image/png');
-            barcodeInnerWord = `<img src="${pngUrl}" style="max-height:${Math.max(16, (b.boxHeightMm || 34) - 4)}mm;" />`;
-          } catch (e) {
-            barcodeInnerWord = '&nbsp;';
+      const boxW = b.boxWidthMm || 74;
+      const boxH = b.boxHeightMm || 34;
+      // Batas gambar = pratinjau: max-width 92%, max-height 88% dari kotak
+      const capWEmu = EMU(boxW * 0.92), capHEmu = EMU(boxH * 0.88);
+      const fitImage = (wPx, hPx) => {
+        const cx = wPx * 9525, cy = hPx * 9525; // px 96dpi -> EMU
+        const scale = Math.min(1, capWEmu / cx, capHEmu / cy);
+        return { cx: Math.round(cx * scale), cy: Math.round(cy * scale) };
+      };
+      const dataUrlToBytes = (dataUrl) => {
+        try {
+          const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        } catch (e) { return null; }
+      };
+
+      let barcodeImg = null; // { bytes, ext, cx, cy }
+      if (b.enabled && b.mode === 'upload' && b.imageDataUrl) {
+        try {
+          const dims = await new Promise((resolve) => {
+            const im = new Image();
+            im.onload = () => resolve({ w: im.naturalWidth || 1, h: im.naturalHeight || 1 });
+            im.onerror = () => resolve(null);
+            im.src = b.imageDataUrl;
+          });
+          const bytes = dataUrlToBytes(b.imageDataUrl);
+          const mime = b.imageDataUrl.slice(5, b.imageDataUrl.indexOf(';')) || 'image/png';
+          if (bytes && dims) {
+            const fit = fitImage(dims.w, dims.h);
+            barcodeImg = { bytes, ext: mime.indexOf('jpeg') >= 0 ? 'jpeg' : 'png', cx: fit.cx, cy: fit.cy };
           }
-        }
+        } catch (e) { barcodeImg = null; }
+      } else if (b.enabled && b.mode === 'auto') {
+        try {
+          const tempCanvas = document.createElement('canvas');
+          const rawCode = (b.syncWithNoSj ? d.noSuratJalan : b.value) || '0000';
+          JsBarcode(tempCanvas, rawCode, {
+            format: 'CODE128',
+            width: 1.8,
+            height: 46,                       // sama seperti pratinjau
+            font: 'Calibri, Arial, sans-serif',
+            displayValue: b.showText !== false,
+            fontSize: 12,
+            margin: 2
+          });
+          const bytes = dataUrlToBytes(tempCanvas.toDataURL('image/png'));
+          if (bytes && tempCanvas.width) {
+            const fit = fitImage(tempCanvas.width, tempCanvas.height);
+            barcodeImg = { bytes, ext: 'png', cx: fit.cx, cy: fit.cy };
+          }
+        } catch (e) { barcodeImg = null; }
       }
 
-      const wordHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>${escapeHtml(d.docTitle || 'SURAT JALAN')}</title>
-          <!--[if gte mso 9]>
-          <xml>
-            <w:WordDocument>
-              <w:View>Print</w:View>
-              <w:Zoom>100</w:Zoom>
-              <w:DoNotOptimizeForBrowser/>
-            </w:WordDocument>
-          </xml>
-          <![endif]-->
-          <style>
-            @page Section1 {
-              size: 297mm 210mm;
-              mso-page-orientation: landscape;
-              margin: 14mm 16mm 14mm 16mm;
-            }
-            div.Section1 {
-              page: Section1;
-              font-family: Calibri, Arial, sans-serif;
-              font-size: 11pt;
-              color: #000000;
-            }
-            table { border-collapse: collapse; }
-          </style>
-        </head>
-        <body>
-          <div class="Section1">
-            <p style="text-align:center; font-size:15pt; font-weight:bold; margin:0 0 14pt 0;">
-              ${escapeHtml(d.docTitle || 'SURAT JALAN')}
-            </p>
+      // ---- Lebar kolom tabel utama: diukur LIVE dari pratinjau (auto-fit ikut persis) ----
+      const measurePreviewCols = () => {
+        try {
+          const paper = document.getElementById('surat-jalan-paper');
+          const ths = document.querySelectorAll('#surat-jalan-paper .sj-table tr.row-header th');
+          if (!paper || !ths || ths.length !== 8) return null;
+          const pr = paper.getBoundingClientRect();
+          const scale = pr.width / (297 * 96 / 25.4);
+          if (!scale || !isFinite(scale) || scale <= 0) return null;
+          const cols = [];
+          for (const th of ths) {
+            const bRect = th.getBoundingClientRect();
+            const wMm = (bRect.width / scale) * 25.4 / 96;
+            if (!isFinite(wMm) || wMm <= 1) return null;
+            cols.push(wMm);
+          }
+          return cols;
+        } catch (e) { return null; }
+      };
+      const PREVIEW_COLS_FALLBACK = [9.53, 34.87, 120.95, 14.56, 16.93, 17.99, 19.05, 26.59]; // pengukuran pratinjau (Chromium, data referensi)
+      const colsMm = measurePreviewCols() || PREVIEW_COLS_FALLBACK;
+      const colsSum = colsMm.reduce((a, x) => a + x, 0);
+      const mainGrid = colsMm.map(w => Math.round((w / colsSum) * CONTENT));
+      mainGrid[2] = CONTENT - mainGrid.reduce((a, x) => a + x, 0) + mainGrid[2]; // serap pembulatan di kolom Item Name
 
-            <!-- Header Info -->
-            <table style="width:96%; margin-left:10mm; margin-bottom:10pt; font-size:10.5pt;">
-              <tr>
-                <td style="width:56%; vertical-align:top;">
-                  <div style="font-weight:bold; margin-bottom:3pt;">NO. SURAT JALAN: ${escapeHtml(d.noSuratJalan)}</div>
-                  <table style="width:100%;">
-                    <tr>
-                      <td style="width:27mm; vertical-align:top;">Nama Supplier</td>
-                      <td style="width:4mm; vertical-align:top;">:</td>
-                      <td style="vertical-align:top;">${escapeHtml(d.supplierName)}</td>
-                    </tr>
-                    <tr>
-                      <td style="vertical-align:top;">Alamat</td>
-                      <td style="vertical-align:top;">:</td>
-                      <td style="vertical-align:top;">${addrLine1}</td>
-                    </tr>
-                    ${addrLine2 ? `
-                    <tr>
-                      <td></td><td></td>
-                      <td style="vertical-align:top;">${addrLine2}</td>
-                    </tr>` : ''}
-                  </table>
-                </td>
-                <td style="width:44%; vertical-align:top; padding-top:15pt;">
-                  <table style="width:100%;">
-                    <tr>
-                      <td style="width:22mm; vertical-align:top;">Kepada:</td>
-                      <td style="vertical-align:top;">${escapeHtml(d.recipient)}</td>
-                    </tr>
-                    <tr>
-                      <td style="vertical-align:top;">Tanggal:</td>
-                      <td style="vertical-align:top;">${escapeHtml(d.tanggal)}</td>
-                    </tr>
-                    <tr>
-                      <td style="vertical-align:top;">Brand &nbsp;:</td>
-                      <td style="vertical-align:top;">${escapeHtml(d.brand)}</td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
+      // ---- Pembangun XML OOXML ----
+      const BK = '000000';
+      const borderLine = (pos, sz) => `<w:${pos} w:val="single" w:sz="${sz}" w:space="0" w:color="${BK}"/>`;
+      const bordersAll = (sz) => `<w:tcBorders>${borderLine('top', sz)}${borderLine('left', sz)}${borderLine('bottom', sz)}${borderLine('right', sz)}</w:tcBorders>`;
+      const bordersQty = `<w:tcBorders>${borderLine('top', 6)}${borderLine('left', 6)}<w:bottom w:val="nil"/>${borderLine('right', 6)}</w:tcBorders>`;
+      const bordersNone = '<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>';
+      const run = (text, { bold = false, sz = 21, spacing = 0 } = {}) =>
+        `<w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:color w:val="${BK}"/>${spacing ? `<w:spacing w:val="${spacing}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeHtml(text)}</w:t></w:r>`;
+      const para = (text, { align = 'left', before = 0, after = 0, sz = 21, bold = false, line = 256, spacing = 0 } = {}) =>
+        `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}" w:line="${line}" w:lineRule="auto"/>${align !== 'left' ? `<w:jc w:val="${align}"/>` : ''}</w:pPr>${run(text, { bold, sz, spacing })}</w:p>`;
+      const tinyP = (after = 0, sz = 2) =>
+        `<w:p><w:pPr><w:spacing w:before="0" w:after="${after}" w:line="40" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r></w:p>`;
+      const cell = (wTw, inner, { span = 1, borders = '', vAlign = 'top', marTop = 0, marBottom = 0, marLeft = 0, marRight = 0 } = {}) => {
+        const mar = (marTop || marBottom || marLeft || marRight)
+          ? `<w:tcMar><w:top w:w="${marTop}" w:type="dxa"/><w:left w:w="${marLeft}" w:type="dxa"/><w:bottom w:w="${marBottom}" w:type="dxa"/><w:right w:w="${marRight}" w:type="dxa"/></w:tcMar>`
+          : '';
+        return `<w:tc><w:tcPr><w:tcW w:w="${wTw}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${borders}${mar}<w:vAlign w:val="${vAlign}"/></w:tcPr>${inner}</w:tc>`;
+      };
+      const row = (cellsXml, trHeight = 0) =>
+        `<w:tr>${trHeight ? `<w:trPr><w:trHeight w:val="${trHeight}" w:hRule="atLeast"/></w:trPr>` : ''}${cellsXml}</w:tr>`;
+      const table = (grid, rowsXml, { bordered = false, marTB = 60, marLR = 105 } = {}) =>
+        `<w:tbl><w:tblPr><w:tblW w:w="${grid.reduce((a, x) => a + x, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${bordered ? `<w:tblBorders>${borderLine('top', 6)}${borderLine('left', 6)}${borderLine('bottom', 6)}${borderLine('right', 6)}${borderLine('insideH', 6)}${borderLine('insideV', 6)}</w:tblBorders>` : ''}<w:tblCellMar><w:top w:w="${marTB}" w:type="dxa"/><w:left w:w="${marLR}" w:type="dxa"/><w:bottom w:w="${marTB}" w:type="dxa"/><w:right w:w="${marLR}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rowsXml}</w:tbl>`;
+      const drawingXml = (relId, cx, cy) =>
+        `<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Barcode"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="Barcode"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
 
-            <!-- Tabel Utama Barang -->
-            <table style="width:100%; border-collapse:collapse; font-size:10.5pt;">
-              <tr>
-                <td colspan="4" style="border:none;"></td>
-                <td colspan="2" style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3pt 5pt;">QUANTITY</td>
-                <td colspan="2" style="border:none;"></td>
-              </tr>
-              <tr>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">No.</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">Item Code</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 6pt;">Item Name</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">SIZE</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">PO</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">KIRIM</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">%</th>
-                <th style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt; white-space:nowrap;">Remarks</th>
-              </tr>
-              ${itemRowsWord}
-              <tr>
-                <td colspan="4" style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt;">${escapeHtml(d.totalLabel || 'TOTAL')}</td>
-                <td style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt;">${formattedTotalPo}</td>
-                <td style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt;">${formattedTotalKirim}</td>
-                <td style="border:1px solid #000000; font-weight:bold; text-align:center; padding:3.5pt 5pt;">${escapeHtml(d.totalPercent)}</td>
-                <td style="border:none;"></td>
-              </tr>
-            </table>
+      // ---- 1. Judul: 15.5pt bold tengah, letter-spacing 0.3px, margin 2mm/7.5mm — persis pratinjau ----
+      const titleP = para(d.docTitle || 'SURAT JALAN', { align: 'center', sz: 31, bold: true, spacing: 5, before: TW(2), after: TW(7.5) });
 
-            <!-- Keterangan & Kotak Barcode -->
-            <table style="width:96%; margin-left:10mm; margin-top:14pt; font-size:10.5pt;">
-              <tr>
-                <td style="vertical-align:top; padding-right:15pt;">
-                  <div style="margin-bottom:2pt;">${escapeHtml(d.notesTitle || 'Keterangan:')}</div>
-                  ${notesWord}
-                </td>
-                ${b.enabled ? `
-                <td style="width:${b.boxWidthMm || 74}mm; height:${b.boxHeightMm || 34}mm; border:1.5pt solid #000000; text-align:center; vertical-align:middle;">
-                  ${barcodeInnerWord}
-                </td>` : ''}
-              </tr>
-            </table>
+      // ---- 2. Blok header 10.8pt: kiri 55.5% (Nama Supplier), kanan 43% (Kepada/Tanggal/Brand) turun 6mm ----
+      const headerFont = 22; // 10.8pt
+      const flexTw = CONTENT - INDENT - TW(3);                  // lebar kontainer flex (261 - 11 - 3 mm)
+      const leftTw = Math.round(flexTw * 0.555);                // 55.5%
+      const rightTw = Math.round(flexTw * 0.43);                // 43%
+      const gapTw = flexTw - leftTw - rightTw;                  // sisa ~1.5%
+      const supplierInner = table(
+        [TW(27), TW(3.5), leftTw - TW(27) - TW(3.5)],
+        row(
+          cell(TW(27), para('Nama Supplier', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) +
+          cell(TW(3.5), para(':', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) +
+          cell(leftTw - TW(27) - TW(3.5), para(d.supplierName || '', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) })
+        ) +
+        row(
+          cell(TW(27), para('Alamat', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) +
+          cell(TW(3.5), para(':', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) +
+          cell(leftTw - TW(27) - TW(3.5), para(addrLine1, { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) })
+        ) +
+        (addrRest.length ? row(
+          cell(TW(27), tinyP(), { marTop: TW(0.7), marBottom: TW(0.7) }) +
+          cell(TW(3.5), tinyP(), { marTop: TW(0.7), marBottom: TW(0.7) }) +
+          cell(leftTw - TW(27) - TW(3.5), addrRest.map(l => para(l, { sz: headerFont, after: 0 })).join(''), { marTop: TW(0.7), marBottom: TW(0.7) })
+        ) : ''),
+        { marTB: 0, marLR: 0 }
+      );
+      const kepadaInner = table(
+        [TW(22), rightTw - TW(22)],
+        row(cell(TW(22), para('Kepada:', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) + cell(rightTw - TW(22), para(d.recipient || '', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) })) +
+        row(cell(TW(22), para('Tanggal:', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) + cell(rightTw - TW(22), para(d.tanggal || '', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) })) +
+        row(cell(TW(22), para('Brand  :', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) }) + cell(rightTw - TW(22), para(d.brand || '', { sz: headerFont }), { marTop: TW(0.7), marBottom: TW(0.7) })),
+        { marTB: 0, marLR: 0 }
+      );
+      const headerTable = table(
+        [INDENT, leftTw, gapTw, rightTw, CONTENT - INDENT - leftTw - gapTw - rightTw],
+        row(
+          cell(INDENT, tinyP()) +
+          cell(leftTw, para('NO. SURAT JALAN: ' + (d.noSuratJalan || ''), { sz: headerFont, bold: true, after: TW(1.5) }) + supplierInner + tinyP()) +
+          cell(gapTw, tinyP()) +
+          cell(rightTw, tinyP(TW(6), 2) + kepadaInner + tinyP()) +
+          cell(CONTENT - INDENT - leftTw - gapTw - rightTw, tinyP())
+        ),
+        { marTB: 0, marLR: 0 }
+      );
 
-            <!-- Tanda Tangan -->
-            <table style="width:96%; margin-left:10mm; margin-top:12pt; font-size:10.5pt;">
-              <tr>
-                <td style="width:56%; vertical-align:top;">${escapeHtml(d.signLeft || 'Dibuat Oleh')}</td>
-                <td style="width:44%; vertical-align:top;">${escapeHtml(d.signRight || 'Penerima')}</td>
-              </tr>
-            </table>
-          </div>
-        </body>
-        </html>
-      `;
+      // ---- 3. Tabel utama: lebar kolom = hasil auto-fit pratinjau, padding 4px 7px, vAlign middle ----
+      const spanNoSize = mainGrid[0] + mainGrid[1] + mainGrid[2] + mainGrid[3];
+      const spanQty = mainGrid[4] + mainGrid[5];
+      const spanLast = mainGrid[6] + mainGrid[7];
+      const th = (w, text) => cell(w, para(text, { align: 'center', bold: true }), { borders: bordersAll(6), vAlign: 'center' });
+      const tdC = (w, text, { bold = false } = {}) => cell(w, para(text, { align: 'center', bold }), { borders: bordersAll(6), vAlign: 'center' });
+      const itemRows = d.items.map((item, idx) => row(
+        tdC(mainGrid[0], `${idx + 1}.`) +
+        tdC(mainGrid[1], item.itemCode || '') +
+        cell(mainGrid[2], para(item.itemName || ''), { borders: bordersAll(6), vAlign: 'center', marLeft: 135 }) +
+        tdC(mainGrid[3], item.size || '') +
+        tdC(mainGrid[4], item.po || '') +
+        tdC(mainGrid[5], item.kirim || '') +
+        tdC(mainGrid[6], item.percent || '') +
+        tdC(mainGrid[7], item.remarks || '')
+      )).join('');
+      const mainTable = table(
+        mainGrid,
+        row(
+          cell(spanNoSize, tinyP(), { span: 4, borders: bordersNone }) +
+          cell(spanQty, para('QUANTITY', { align: 'center', bold: true }), { span: 2, borders: bordersQty, vAlign: 'center', marTop: 45, marBottom: 45, marLeft: 90, marRight: 90 }) +
+          cell(spanLast, tinyP(), { span: 2, borders: bordersNone })
+        ) +
+        row(
+          th(mainGrid[0], 'No.') +
+          th(mainGrid[1], 'Item Code') +
+          th(mainGrid[2], 'Item Name') +
+          th(mainGrid[3], 'SIZE') +
+          th(mainGrid[4], 'PO') +
+          th(mainGrid[5], 'KIRIM') +
+          th(mainGrid[6], '%') +
+          th(mainGrid[7], 'Remarks')
+        ) +
+        itemRows +
+        row(
+          cell(spanNoSize, para(d.totalLabel || 'TOTAL', { align: 'center', bold: true }), { span: 4, borders: bordersAll(6), vAlign: 'center' }) +
+          tdC(mainGrid[4], formattedTotalPo, { bold: true }) +
+          tdC(mainGrid[5], formattedTotalKirim, { bold: true }) +
+          tdC(mainGrid[6], d.totalPercent || '', { bold: true }) +
+          cell(mainGrid[7], tinyP(), { borders: bordersNone })
+        )
+      );
 
-      const wordBlob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      // ---- 4. Keterangan bernomor (line-height 1.38) + kotak barcode 74x34mm (trHeight terkunci) ----
+      const notesColTw = b.enabled ? CONTENT - INDENT - TW(boxW) - TW(3) : CONTENT - INDENT - TW(3);
+      const boxTw = b.enabled ? TW(boxW) : 0;
+      const notesGrid = [INDENT, notesColTw];
+      if (b.enabled) notesGrid.push(boxTw);
+      notesGrid.push(CONTENT - notesGrid.reduce((a, x) => a + x, 0));
+      const notesParas = para(d.notesTitle || 'Keterangan:', { after: 45 }) +
+        (d.notes || []).map((n, idx) => para(`${idx + 1}. ${n}`, { after: 0, line: 271 })).join('');
+      const boxInner = barcodeImg
+        ? `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r>${drawingXml('rId101', barcodeImg.cx, barcodeImg.cy)}</w:r></w:p>`
+        : para(' ', { align: 'center' });
+      const notesTable = table(
+        notesGrid,
+        row(
+          cell(INDENT, tinyP()) +
+          cell(notesColTw, notesParas, { vAlign: 'top', marRight: TW(8) }) +
+          (b.enabled ? cell(boxTw, boxInner, { borders: bordersAll(12), vAlign: 'center' }) : '') +
+          cell(notesGrid[notesGrid.length - 1], tinyP()),
+          b.enabled ? TW(boxH) : 0
+        ),
+        { marTB: 0, marLR: 0 }
+      );
+
+      // ---- 5. Tanda tangan: kiri 55.5%, Penerima mulai ~167.7mm dari tepi kiri (persis pratinjau) ----
+      const signFlex = CONTENT - INDENT;
+      const signLeftTw = Math.round(signFlex * 0.555);
+      const signTable = table(
+        [INDENT, signLeftTw, CONTENT - INDENT - signLeftTw],
+        row(
+          cell(INDENT, tinyP()) +
+          cell(signLeftTw, para(d.signLeft || 'Dibuat Oleh')) +
+          cell(CONTENT - INDENT - signLeftTw, para(d.signRight || 'Penerima'))
+        ),
+        { marTB: 0, marLR: 0 }
+      );
+
+      // ---- Rakit document.xml (jarak antar blok = margin pratinjau: 4.5 / 7.5 / 5 mm) ----
+      const wDoc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${titleP}${headerTable}${tinyP(TW(4.5))}${mainTable}${tinyP(TW(7.5))}${notesTable}${tinyP(TW(5))}${signTable}${tinyP()}<w:sectPr><w:pgSz w:w="${PAGE_W}" w:h="${PAGE_H}" w:orient="landscape"/><w:pgMar w:top="${MARGIN.top}" w:right="${MARGIN.right}" w:bottom="${MARGIN.bottom}" w:left="${MARGIN.left}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+
+      const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+
+      const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${barcodeImg ? `<Relationship Id="rId101" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/barcode.${barcodeImg.ext}"/>` : ''}</Relationships>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:color w:val="${BK}"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="256" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+
+      // ---- Penulis ZIP minimal (metode STORE, tanpa dependensi) ----
+      function crc32(bytes) {
+        if (!crc32.table) {
+          crc32.table = new Int32Array(256);
+          for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            crc32.table[n] = c;
+          }
+        }
+        let crc = -1;
+        for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ crc32.table[(crc ^ bytes[i]) & 0xFF];
+        return (crc ^ -1) >>> 0;
+      }
+      function makeZip(entries) {
+        const enc = new TextEncoder();
+        const chunks = [];
+        const central = [];
+        let offset = 0;
+        const DOS_TIME = 0x6800, DOS_DATE = 0x5D8E; // 13:00:00, 14-12-2026
+        for (const e of entries) {
+          const nameBytes = enc.encode(e.name);
+          const crc = crc32(e.data);
+          const local = new Uint8Array(30 + nameBytes.length);
+          const dv = new DataView(local.buffer);
+          dv.setUint32(0, 0x04034b50, true);
+          dv.setUint16(4, 20, true);
+          dv.setUint16(6, 0x0800, true); // flag UTF-8 nama
+          dv.setUint16(8, 0, true);      // metode STORE
+          dv.setUint16(10, DOS_TIME, true);
+          dv.setUint16(12, DOS_DATE, true);
+          dv.setUint32(14, crc, true);
+          dv.setUint32(18, e.data.length, true);
+          dv.setUint32(22, e.data.length, true);
+          dv.setUint16(26, nameBytes.length, true);
+          dv.setUint16(28, 0, true);
+          local.set(nameBytes, 30);
+          chunks.push(local, e.data);
+          central.push({ nameBytes, crc, size: e.data.length, offset });
+          offset += local.length + e.data.length;
+        }
+        const centralStart = offset;
+        for (const c of central) {
+          const rec = new Uint8Array(46 + c.nameBytes.length);
+          const dv = new DataView(rec.buffer);
+          dv.setUint32(0, 0x02014b50, true);
+          dv.setUint16(4, 20, true);
+          dv.setUint16(6, 20, true);
+          dv.setUint16(8, 0x0800, true);
+          dv.setUint16(10, 0, true);
+          dv.setUint16(12, DOS_TIME, true);
+          dv.setUint16(14, DOS_DATE, true);
+          dv.setUint32(16, c.crc, true);
+          dv.setUint32(20, c.size, true);
+          dv.setUint32(24, c.size, true);
+          dv.setUint16(28, c.nameBytes.length, true);
+          dv.setUint32(42, c.offset, true);
+          rec.set(c.nameBytes, 46);
+          chunks.push(rec);
+          offset += rec.length;
+        }
+        const eocd = new Uint8Array(22);
+        const dv2 = new DataView(eocd.buffer);
+        dv2.setUint32(0, 0x06054b50, true);
+        dv2.setUint16(8, central.length, true);
+        dv2.setUint16(10, central.length, true);
+        dv2.setUint32(12, offset - centralStart, true);
+        dv2.setUint32(16, centralStart, true);
+        chunks.push(eocd);
+        return new Blob(chunks, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      }
+
+      const enc = new TextEncoder();
+      const zipEntries = [
+        { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+        { name: '_rels/.rels', data: enc.encode(rootRels) },
+        { name: 'word/document.xml', data: enc.encode(wDoc) },
+        { name: 'word/styles.xml', data: enc.encode(stylesXml) },
+        { name: 'word/_rels/document.xml.rels', data: enc.encode(docRels) }
+      ];
+      if (barcodeImg) {
+        zipEntries.push({ name: `word/media/barcode.${barcodeImg.ext}`, data: barcodeImg.bytes });
+      }
+      const wordBlob = makeZip(zipEntries);
+
       const saved = await saveBlobFile(
         wordBlob,
         filename,
-        'Dokumen Microsoft Word (*.doc)',
-        'application/msword',
-        '.doc',
+        'Dokumen Microsoft Word (*.docx)',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        '.docx',
         askFolder
       );
       if (saved) {
